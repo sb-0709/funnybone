@@ -7,6 +7,7 @@ import { updateCaptionPublicAction } from '@/app/actions/captions'
 import { useToast } from '@/hooks/use-toast'
 import { useState, useEffect } from 'react'
 import { BrandImage } from '@/components/brand-image'
+import { VoteControl, type CaptionVote } from '@/components/ui/vote-control'
 
 export function CaptionViewV2({
   id,
@@ -28,6 +29,7 @@ export function CaptionViewV2({
   containerClassName,
   onPublicChange,
   postedStates,
+  voting,
 }: {
   id: string
   imageUrl: string
@@ -50,6 +52,8 @@ export function CaptionViewV2({
   onPublicChange?: (captionId: string, isPublic: boolean) => void
   /** Posted state of every caption in the list, used to mark the progress dots. */
   postedStates?: boolean[]
+  /** When given, shows up/down vote buttons with the count under the caption. */
+  voting?: { vote: CaptionVote; count: number; onVote: (value: 1 | -1) => void }
 }) {
   const [isPublic, setIsPublic] = useState(initialIsPublic)
   const [isPosting, setIsPosting] = useState(false)
@@ -212,6 +216,17 @@ export function CaptionViewV2({
         >
           {content}
         </p>
+
+        {voting && (
+          <VoteControl
+            size="viewer"
+            tone={tone}
+            vote={voting.vote}
+            count={voting.count}
+            onVote={voting.onVote}
+            className="mt-5"
+          />
+        )}
 
         {/* Actions row */}
         <div className="flex items-center w-full max-w-sm mt-6">

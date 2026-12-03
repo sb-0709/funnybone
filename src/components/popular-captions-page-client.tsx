@@ -18,20 +18,15 @@ import { useRouter } from "next/navigation";
 import { LoginPromptModal } from "@/components/ui/login-prompt-modal";
 import { checkAuthStatusAction } from "@/app/actions/auth/check-auth-status";
 import Link from "next/link";
-import { ChevronUp, ChevronDown, Plus } from 'lucide-react'
+import { VoteControl } from '@/components/ui/vote-control'
 import { buildCaptionShareUrl } from "@/utils/site-url";
 import { BrandImage } from "@/components/brand-image";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { CaptionModal } from "@/components/ui/caption-modal";
 import { BookmarkButton } from "@/components/ui/bookmark-button";
 import { Top100CaptionImage } from "@/components/top-100-caption-image";
 import { HomeIntro } from '@/components/home-intro'
 import { NewPostButton } from '@/components/new-post-button'
+import { Plus } from 'lucide-react'
 
 // functions to load in our pregenrated thumbnails
 const THUMBNAIL_SIZES = [320, 480, 640, 750, 828, 1080, 1200, 1920, 2048, 3840] as const;
@@ -660,8 +655,6 @@ export default function PopularCaptionsPageClient({
 
             const shareUrl = buildCaptionShareUrl(caption.id)
             const currentVote = userVotes[caption.id] ?? null
-            const isUpvoted = currentVote === 1
-            const isDownvoted = currentVote === -1
 
             return (
               <div
@@ -684,63 +677,11 @@ export default function PopularCaptionsPageClient({
                     </div>
 
                     {/* Right: Upvote/Downvote counter */}
-                    <TooltipProvider>
-                      <div className="flex flex-col items-center gap-0">
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <button
-                              onClick={(event) => {
-                                event.stopPropagation()
-                                handleVote(caption.id, 1)
-                              }}
-                              className={`cursor-pointer transition-colors ${
-                                isUpvoted
-                                  ? 'text-primary'
-                                  : 'text-gray-500 dark:text-gray-400 hover:text-primary'
-                              }`}
-                            >
-                              <ChevronUp className="w-4 h-4" />
-                            </button>
-                          </TooltipTrigger>
-                          <TooltipContent
-                            side="left"
-                            className="bg-white text-gray-900 border border-gray-200
-                                       dark:bg-[#2a2a2a] dark:text-white
-                                       dark:border-gray-700/50"
-                          >
-                            <p>Upvote</p>
-                          </TooltipContent>
-                        </Tooltip>
-                        <span className="text-gray-900 dark:text-white text-sm font-medium">
-                          {caption.like_count}
-                        </span>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <button
-                              onClick={(event) => {
-                                event.stopPropagation()
-                                handleVote(caption.id, -1)
-                              }}
-                              className={`cursor-pointer transition-colors ${
-                                isDownvoted
-                                  ? 'text-primary'
-                                  : 'text-gray-500 dark:text-gray-400 hover:text-primary'
-                              }`}
-                            >
-                              <ChevronDown className="w-4 h-4" />
-                            </button>
-                          </TooltipTrigger>
-                          <TooltipContent
-                            side="left"
-                            className="bg-white text-gray-900 border border-gray-200
-                                       dark:bg-[#2a2a2a] dark:text-white
-                                       dark:border-gray-700/50"
-                          >
-                            <p>Downvote</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </div>
-                    </TooltipProvider>
+                    <VoteControl
+                      vote={currentVote}
+                      count={caption.like_count}
+                      onVote={(value) => handleVote(caption.id, value)}
+                    />
                   </div>
 
                   {/* Caption Text - Below header */}
@@ -813,7 +754,10 @@ export default function PopularCaptionsPageClient({
             id: caption.id,
             content: caption.content,
             imageUrl: caption.image_url,
+            likeCount: caption.like_count,
+            userVote: userVotes[caption.id] ?? null,
           }))}
+          onVote={handleVote}
           currentIndex={selectedIndex}
           onClose={handleCloseCarousel}
           onIndexChange={(index) => setSelectedIndex(index)}

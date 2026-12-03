@@ -27,9 +27,8 @@ export const fetchPopularCaptionsAction = async (limit = 100, period: Period = '
     )
     .eq('images.is_public', true)
     .eq('is_public', true)
-    // Include new posts with 0 votes so people can vote on them; still hide
-    // captions that were voted down (negative).
-    .gte('like_count', 0)
+    // No vote threshold: posted captions are ranked by votes (newest first on
+    // ties), so downvoted ones sink to the bottom instead of disappearing.
     .order('like_count', { ascending: false })
     .eq('is_public', true)
     .order('created_datetime_utc', { ascending: false })

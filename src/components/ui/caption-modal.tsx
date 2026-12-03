@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import { CaptionViewV2 } from '@/components/ui/caption-view-v2'
 import { buildCaptionShareUrl } from '@/utils/site-url'
+import type { CaptionVote } from '@/components/ui/vote-control'
 
 export type CaptionModalItem = {
   id: string
@@ -10,6 +11,8 @@ export type CaptionModalItem = {
   imageUrl: string
   isPublic?: boolean
   isOwner?: boolean
+  likeCount?: number
+  userVote?: CaptionVote
 }
 
 type CaptionModalProps = {
@@ -23,6 +26,8 @@ type CaptionModalProps = {
   emptyState?: ReactNode
   wrapNavigation?: boolean
   onPublicChange?: (captionId: string, isPublic: boolean) => void
+  /** When given, the viewer shows vote buttons (needs likeCount on the items). */
+  onVote?: (captionId: string, value: 1 | -1) => void
 }
 
 export function CaptionModal({
@@ -36,6 +41,7 @@ export function CaptionModal({
   emptyState,
   wrapNavigation = false,
   onPublicChange,
+  onVote,
 }: CaptionModalProps) {
   const safeIndex = Math.max(0, Math.min(currentIndex, items.length - 1))
   const current = items[safeIndex]
@@ -96,6 +102,15 @@ export function CaptionModal({
                 totalCount={items.length}
                 postedStates={items.map((item) => item.isPublic ?? false)}
                 onPublicChange={onPublicChange}
+                voting={
+                  onVote && current.likeCount !== undefined
+                    ? {
+                        vote: current.userVote ?? null,
+                        count: current.likeCount,
+                        onVote: (value) => onVote(current.id, value),
+                      }
+                    : undefined
+                }
               />
               {actions}
             </>

@@ -16,13 +16,7 @@ import { CaptionGridSkeleton } from "@/components/ui/image-grid-skeleton";
 import { useRouter } from "next/navigation";
 import { LoginPromptModal } from "@/components/ui/login-prompt-modal";
 import { checkAuthStatusAction } from "@/app/actions/auth/check-auth-status";
-import { ChevronUp, ChevronDown } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { VoteControl } from '@/components/ui/vote-control'
 import { buildCaptionShareUrl } from "@/utils/site-url";
 import { BrandImage } from "@/components/brand-image";
 import { CaptionModal } from "@/components/ui/caption-modal";
@@ -331,7 +325,7 @@ export default function PopularCaptionsPage() {
         </div>
       </div>
 
-      <div className="flex justify-center mb-8 relative" style={{ height: "44px" }}>
+      <div className="flex justify-center mb-8 relative" style={{ height: '44px' }}>
         <div
           className="relative flex justify-between w-full max-w-[470px] h-[36px] sm:h-[44px] 
                       bg-transparent rounded-3xl mx-auto border border-[#666363] overflow-hidden"
@@ -341,23 +335,21 @@ export default function PopularCaptionsPage() {
             className={`absolute top-0 left-0 h-[36px] sm:h-[44px] w-1/4 rounded-[16px] 
               bg-primary dark:bg-primary/40
                        transition-all duration-300 ${
-                        filter === "week"
-                          ? "rounded-l-3xl rounded-r-none"
-                          : filter === "all"
-                          ? "rounded-r-3xl rounded-l-none"
-                          : "rounded-none"
-                      }`}
+                         filter === 'week'
+                           ? 'rounded-l-3xl rounded-r-none'
+                           : filter === 'all'
+                             ? 'rounded-r-3xl rounded-l-none'
+                             : 'rounded-none'
+                       }`}
             style={{
-              transform: `translateX(${(
-                filter === "week" ? 0 :
-                filter === "past30" ? 100 :
-                filter === "year" ? 200 : 300
-              )}%)`,
+              transform: `translateX(${
+                filter === 'week' ? 0 : filter === 'past30' ? 100 : filter === 'year' ? 200 : 300
+              }%)`,
             }}
           />
 
           {/* Buttons */}
-          {["week", "past30", "year", "all"].map((f) => (
+          {['week', 'past30', 'year', 'all'].map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f as typeof filter)}
@@ -365,21 +357,21 @@ export default function PopularCaptionsPage() {
                           text-xs sm:text-sm md:text-base font-normal leading-[120%]
                           tracking-[-0.02em] z-10 transition-colors 
                           duration-200 ${
-                            filter === f 
-                              ? "text-white dark:text-white border-2 border-primary"
-                              : "text-gray-800 dark:text-[#9A9A9A]"
+                            filter === f
+                              ? 'text-white dark:text-white border-2 border-primary'
+                              : 'text-gray-800 dark:text-[#9A9A9A]'
                           } ${
-                            f === "week"
-                              ? "rounded-l-3xl rounded-r-none"
-                              : f === "all"
-                              ? "rounded-r-3xl rounded-l-none"
-                              : "rounded-none"
+                            f === 'week'
+                              ? 'rounded-l-3xl rounded-r-none'
+                              : f === 'all'
+                                ? 'rounded-r-3xl rounded-l-none'
+                                : 'rounded-none'
                           }`}
             >
-              {f === "week" && "Past Week"}
-              {f === "past30" && "Past Month"}
-              {f === "year" && "Past Year"}
-              {f === "all" && "All Time"}
+              {f === 'week' && 'Past Week'}
+              {f === 'past30' && 'Past Month'}
+              {f === 'year' && 'Past Year'}
+              {f === 'all' && 'All Time'}
             </button>
           ))}
 
@@ -395,64 +387,62 @@ export default function PopularCaptionsPage() {
       </div>
       <div className="flex-1 w-full flex flex-col gap-8 p-4 relative">
         <div className="flex justify-end items-center w-full max-w-7xl mx-auto px-4">
-            <div className="flex items-center gap-4">
-              <span className="text-sm text-muted-foreground">Show</span>
-              <div className="relative" ref={dropdownRef}>
-                <button
-                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                  className="flex items-center gap-2 bg-background/30 border border-primary/20
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-muted-foreground">Show</span>
+            <div className="relative" ref={dropdownRef}>
+              <button
+                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                className="flex items-center gap-2 bg-background/30 border border-primary/20
                             rounded-lg px-3 py-1.5 text-sm text-primary
                             hover:border-primary/40 transition-colors duration-200"
-                >
-                  {itemsPerPage}
-                  <IconChevronDown className="w-4 h-4" />
-                </button>
-                {isDropdownOpen && (
-                  <div
-                    className="absolute right-0 mt-2 w-20 bg-background/90 border
+              >
+                {itemsPerPage}
+                <IconChevronDown className="w-4 h-4" />
+              </button>
+              {isDropdownOpen && (
+                <div
+                  className="absolute right-0 mt-2 w-20 bg-background/90 border
                                   border-primary/20 rounded-lg shadow-lg overflow-hidden z-50"
-                  >
-                    {[4, 8, 12, 16, 20, 24].map((value) => (
-                      <button
-                        key={value}
-                        onClick={() => {
-                          handleItemsPerPageChange(value.toString());
-                          setIsDropdownOpen(false);
-                        }}
-                        className="w-full px-3 py-2 text-sm text-primary hover:bg-primary/10
+                >
+                  {[4, 8, 12, 16, 20, 24].map((value) => (
+                    <button
+                      key={value}
+                      onClick={() => {
+                        handleItemsPerPageChange(value.toString())
+                        setIsDropdownOpen(false)
+                      }}
+                      className="w-full px-3 py-2 text-sm text-primary hover:bg-primary/10
                                   transition-colors duration-200 text-left"
-                      >
-                        {value}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-              <span className="text-sm text-muted-foreground">at a time</span>
+                    >
+                      {value}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
+            <span className="text-sm text-muted-foreground">at a time</span>
           </div>
         </div>
+      </div>
       {visibleCaptions.length === 0 ? (
         <p className="text-center text-gray-400 mt-12 text-lg">No captions found.</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {visibleCaptions.map((caption, index) => {
             // generate our thumbnail urls
-            const info = parseImageUrl(caption.image_url);
-            let displayUrl = caption.image_url;
+            const info = parseImageUrl(caption.image_url)
+            let displayUrl = caption.image_url
 
-            let srcSet: string | undefined;
+            let srcSet: string | undefined
             if (info) {
-              const baseUrl = caption.image_url.split("/").slice(0, 3).join("/");
-              const t = generateThumbnailUrls(baseUrl, info.userId, info.imageId, info.extension);
-              displayUrl = t.gridUrl;
-              srcSet = t.srcSet;
+              const baseUrl = caption.image_url.split('/').slice(0, 3).join('/')
+              const t = generateThumbnailUrls(baseUrl, info.userId, info.imageId, info.extension)
+              displayUrl = t.gridUrl
+              srcSet = t.srcSet
             }
 
-            const shareUrl = buildCaptionShareUrl(caption.id);
-            const currentVote = userVotes[caption.id] ?? null;
-            const isUpvoted = currentVote === 1;
-            const isDownvoted = currentVote === -1;
+            const shareUrl = buildCaptionShareUrl(caption.id)
+            const currentVote = userVotes[caption.id] ?? null
 
             return (
               <div
@@ -473,65 +463,13 @@ export default function PopularCaptionsPage() {
                       <BrandImage variant="mark" alt="Crackd" className="w-6 h-6" />
                       <span className="text-primary text-sm font-bold">Crackd</span>
                     </div>
-                    
+
                     {/* Right: Upvote/Downvote counter */}
-                    <TooltipProvider>
-                      <div className="flex flex-col items-center gap-0">
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <button
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                handleVote(caption.id, 1);
-                              }}
-                              className={`cursor-pointer transition-colors ${
-                                isUpvoted
-                                  ? "text-primary"
-                                  : "text-gray-500 dark:text-gray-400 hover:text-primary"
-                              }`}
-                            >
-                              <ChevronUp className="w-4 h-4" />
-                            </button>
-                          </TooltipTrigger>
-                          <TooltipContent
-                            side="left"
-                            className="bg-white text-gray-900 border border-gray-200
-                                       dark:bg-[#2a2a2a] dark:text-white
-                                       dark:border-gray-700/50"
-                          >
-                            <p>Upvote</p>
-                          </TooltipContent>
-                        </Tooltip>
-                        <span className="text-gray-900 dark:text-white text-sm font-medium">
-                          {caption.like_count}
-                        </span>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <button
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                handleVote(caption.id, -1);
-                              }}
-                              className={`cursor-pointer transition-colors ${
-                                isDownvoted
-                                  ? "text-primary"
-                                  : "text-gray-500 dark:text-gray-400 hover:text-primary"
-                              }`}
-                            >
-                              <ChevronDown className="w-4 h-4" />
-                            </button>
-                          </TooltipTrigger>
-                          <TooltipContent
-                            side="left"
-                            className="bg-white text-gray-900 border border-gray-200
-                                       dark:bg-[#2a2a2a] dark:text-white
-                                       dark:border-gray-700/50"
-                          >
-                            <p>Downvote</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </div>
-                    </TooltipProvider>
+                    <VoteControl
+                      vote={currentVote}
+                      count={caption.like_count}
+                      onVote={(value) => handleVote(caption.id, value)}
+                    />
                   </div>
 
                   {/* Caption Text - Below header */}
@@ -546,11 +484,7 @@ export default function PopularCaptionsPage() {
 
                   {/* Main Image */}
                   <div className="w-full flex-1 min-h-[320px] px-3 pb-3">
-                    <Top100CaptionImage
-                      src={displayUrl}
-                      srcSet={srcSet}
-                      captionId={caption.id}
-                    />
+                    <Top100CaptionImage src={displayUrl} srcSet={srcSet} captionId={caption.id} />
                   </div>
 
                   {/* Bottom Action Bar */}
@@ -585,21 +519,21 @@ export default function PopularCaptionsPage() {
                   </div>
                 </div>
               </div>
-            );
+            )
           })}
         </div>
       )}
       {hasMore && (
-              <div className="flex justify-center mt-8">
-                <button
-                  onClick={loadMore}
-                  className="px-6 py-2 bg-primary/20 hover:bg-primary/30 text-primary
+        <div className="flex justify-center mt-8">
+          <button
+            onClick={loadMore}
+            className="px-6 py-2 bg-primary/20 hover:bg-primary/30 text-primary
                              rounded-full transition-colors duration-200"
-                >
-                  Load More
-                </button>
-              </div>
-            )}
+          >
+            Load More
+          </button>
+        </div>
+      )}
 
       {/* Modal */}
       {selectedIndex !== null && popularCaptions.length > 0 && (
@@ -608,7 +542,10 @@ export default function PopularCaptionsPage() {
             id: caption.id,
             content: caption.content,
             imageUrl: caption.image_url,
+            likeCount: caption.like_count,
+            userVote: userVotes[caption.id] ?? null,
           }))}
+          onVote={handleVote}
           currentIndex={selectedIndex}
           onClose={handleCloseCarousel}
           onIndexChange={(index) => setSelectedIndex(index)}
@@ -617,7 +554,7 @@ export default function PopularCaptionsPage() {
           wrapNavigation
         />
       )}
-      
+
       {/* New Post button */}
       <div className="fixed bottom-16 left-1/2 -translate-x-1/2 z-40">
         <a
@@ -635,10 +572,10 @@ export default function PopularCaptionsPage() {
         open={showLoginPrompt}
         onOpenChange={setShowLoginPrompt}
         onProceed={() => {
-          setShowLoginPrompt(false);
-          router.push("/login");
+          setShowLoginPrompt(false)
+          router.push('/login')
         }}
       />
     </div>
-  );
+  )
 }
