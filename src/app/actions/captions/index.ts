@@ -12,3 +12,4 @@ export {
 export { fetchPopularCaptionsByImageIdAction } from './fetch-popular-captions-by-image-id-action'
 export { toggleCaptionVoteAction } from './toggle-caption-vote-action'
 export { fetchUserCaptionVotesAction } from './fetch-user-caption-votes-action'
+export { fetchMyCaptionsByImageIdAction } from './fetch-my-captions-by-image-id-action'

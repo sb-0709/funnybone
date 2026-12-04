@@ -44,6 +44,12 @@ export default function UserImagesPage() {
 
   const dropdownItems = [4, 8, 12, 16, 20, 24]
 
+  // Open the tab named in the URL (?tab=community), e.g. after closing a banger photo.
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('tab')
+    if (requested === 'community' || requested === 'uploaded') setTab(requested)
+  }, [])
+
   // Fetch user images with captions on component mount
   useEffect(() => {
     const fetchImages = async () => {

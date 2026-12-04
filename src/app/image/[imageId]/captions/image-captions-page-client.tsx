@@ -6,11 +6,10 @@ import { X } from 'lucide-react'
 import LoadingScreen from '@/components/LoadingScreen'
 import { CaptionViewV2 } from '@/components/ui/caption-view-v2'
 import { useToast } from '@/hooks/use-toast'
-import { friendlyCaptionError } from '@/utils/caption-errors'
 import { toggleCaptionSave } from '@/utils/toggle-caption-save'
 import { loadSavedCaptionIds } from '@/utils/saved-caption-ids'
 import { checkAuthStatusAction } from '@/app/actions/auth/check-auth-status'
-import { fetchPopularCaptionsByImageIdAction, generateCaptions } from '@/app/actions/captions'
+import { fetchMyCaptionsByImageIdAction, generateCaptions } from '@/app/actions/captions'
 import type { Caption } from '@/utils/types'
 import { buildCaptionShareUrl } from '@/utils/site-url'
 import { useCaptionGeneration } from '@/hooks/useCaptionGeneration'
@@ -18,7 +17,8 @@ import { useCaptionGeneration } from '@/hooks/useCaptionGeneration'
 type ImageCaptionsPageClientProps = {
   imageId: string
   imageUrl: string
-  isCommonUse: boolean
+  /** Banger (shared library) photo: closing goes to the Community Photos tab. */
+  isCommonUse?: boolean
   maxCaptions?: number
   initialCaptions?: Caption[]
 }
@@ -44,7 +44,7 @@ const normalizeCaption = (caption: PopularCaptionRow): Caption => ({
 export function ImageCaptionsPageClient({
   imageId,
   imageUrl,
-  isCommonUse,
+  isCommonUse = false,
   maxCaptions = 10,
   initialCaptions,
 }: ImageCaptionsPageClientProps) {
@@ -52,8 +52,6 @@ export function ImageCaptionsPageClient({
   const { isLoading, progress, begin, cancel, continueBrowsing } = useCaptionGeneration()
   const [currentCaptionIndex, setCurrentCaptionIndex] = useState(0)
   const [bookmarkedCaptions, setBookmarkedCaptions] = useState<string[]>([])
-  const [popularCaptions, setPopularCaptions] = useState<Caption[]>([])
-  const [popularOffset, setPopularOffset] = useState(0)
   const [userId, setUserId] = useState<string | null>(null)
   const { toast } = useToast()
   const router = useRouter()
@@ -61,33 +59,18 @@ export function ImageCaptionsPageClient({
   const handleRoastAgain = async () => {
     const operation = begin(imageUrl)
     try {
-      const target = maxCaptions
-      let captions: Caption[] = []
-
-      if (isCommonUse) {
-        if (popularCaptions.length >= popularOffset + target) {
-          captions = popularCaptions.slice(popularOffset, popularOffset + target)
-          setPopularOffset(popularOffset + captions.length)
-        } else {
-          const generatedCaptions = await generateCaptions(imageId, {
-            ...operation,
-            onPartialFailure: () => operation.isCurrent() && toast({
+      // Always write a fresh batch for this user, for shared and uploaded photos alike.
+      const captions = (
+        await generateCaptions(imageId, {
+          ...operation,
+          onPartialFailure: () =>
+            operation.isCurrent() &&
+            toast({
               title: 'Some captions are ready',
               description: 'Some humor flavors could not finish. Showing successful captions.',
             }),
-          })
-          captions = generatedCaptions.slice(0, target)
-        }
-      } else {
-        captions = await generateCaptions(imageId, {
-            ...operation,
-            onPartialFailure: () => operation.isCurrent() && toast({
-              title: 'Some captions are ready',
-              description: 'Some humor flavors could not finish. Showing successful captions.',
-            }),
-          })
-        captions = captions.slice(0, target)
-      }
+        })
+      ).slice(0, maxCaptions)
 
       operation.complete(captions)
       if (!operation.isCurrent()) return
@@ -96,10 +79,9 @@ export function ImageCaptionsPageClient({
       operation.fail(error)
       if (!operation.isCurrent()) return
       console.error('Error generating more captions:', error)
-      const friendly = friendlyCaptionError(error)
       toast({
-        title: friendly.title,
-        description: friendly.description,
+        title: 'Error',
+        description: error instanceof Error ? error.message : 'Failed to generate captions.',
       })
     } finally {
       operation.finish()
@@ -151,19 +133,16 @@ export function ImageCaptionsPageClient({
       setCurrentCaptionIndex(0)
 
       try {
-        const target = maxCaptions
-        let captions: Caption[] = []
+        // Same flow for "Start with a banger" photos and your own uploads: show only
+        // YOUR captions for this photo (posted first). If you have none yet, write a
+        // fresh batch for you. Other people's captions are never shown here.
+        const mine = ((await fetchMyCaptionsByImageIdAction(imageId)) ?? []).map(normalizeCaption)
+        operation.signal.throwIfAborted()
 
-        if (isCommonUse) {
-          const popularCaptionsRaw = await fetchPopularCaptionsByImageIdAction(imageId)
-          operation.signal.throwIfAborted()
-          const popularCaptionsToSet = (popularCaptionsRaw ?? []).map(normalizeCaption)
-          if (operation.isCurrent()) setPopularCaptions(popularCaptionsToSet)
-
-          if (popularCaptionsToSet.length >= target) {
-            captions = popularCaptionsToSet.slice(0, target)
-          } else {
-            const generatedCaptions = await generateCaptions(imageId, {
+        let captions: Caption[] = mine
+        if (mine.length === 0) {
+          captions = (
+            await generateCaptions(imageId, {
               ...operation,
               onPartialFailure: () =>
                 operation.isCurrent() &&
@@ -172,32 +151,7 @@ export function ImageCaptionsPageClient({
                   description: 'Some humor flavors could not finish. Showing successful captions.',
                 }),
             })
-            captions = [...popularCaptionsToSet, ...generatedCaptions].slice(0, target)
-          }
-
-          if (operation.isCurrent()) setPopularOffset(captions.length)
-        } else {
-          // Your own photo: show the captions it already has (posted ones first)
-          // instead of writing a new batch on every visit. "Crack Again" adds more.
-          const existing = ((await fetchPopularCaptionsByImageIdAction(imageId)) ?? [])
-            .map(normalizeCaption)
-            .sort((a, b) => Number(b.is_public) - Number(a.is_public))
-          operation.signal.throwIfAborted()
-
-          if (existing.length > 0) {
-            captions = existing
-          } else {
-            captions = await generateCaptions(imageId, {
-              ...operation,
-              onPartialFailure: () =>
-                operation.isCurrent() &&
-                toast({
-                  title: 'Some captions are ready',
-                  description: 'Some humor flavors could not finish. Showing successful captions.',
-                }),
-            })
-            captions = captions.slice(0, target)
-          }
+          ).slice(0, maxCaptions)
         }
 
         operation.complete(captions)
@@ -218,7 +172,7 @@ export function ImageCaptionsPageClient({
 
     void loadCaptions()
     return cancel
-  }, [imageId, imageUrl, isCommonUse, maxCaptions, initialCaptions, toast, begin, cancel])
+  }, [imageId, imageUrl, maxCaptions, initialCaptions, toast, begin, cancel])
 
   return (
     <div className="w-full">
@@ -236,11 +190,13 @@ export function ImageCaptionsPageClient({
       {roasts.length > 0 && !isLoading && (
         <div className="relative w-full max-w-[650px] mx-auto px-4">
           <button
-            onClick={() => router.push('/my-images')}
+            onClick={() => router.push(isCommonUse ? '/my-images?tab=community' : '/my-images')}
             className="absolute right-2 top-0 z-10 flex h-11 w-11 items-center justify-center
               rounded-full text-foreground/70 transition-colors hover:bg-foreground/10
               hover:text-foreground"
-            aria-label="Close and go to your images"
+            aria-label={
+              isCommonUse ? 'Close and go to community photos' : 'Close and go to your images'
+            }
             title="Close"
           >
             <X className="h-7 w-7" />
