@@ -45,7 +45,7 @@ export const fetchImagesWithCaptionsAction = async () => {
     'image_description',
   ]
   const captionSelectFields =
-    'id, content, image_id, is_public, profile_id, created_datetime_utc' as const
+    'id, content, image_id, is_public, profile_id, like_count, created_datetime_utc' as const
 
   const shouldSortCaptions = (captions: any[]) =>
     captions.some((caption) => caption?.created_datetime_utc)

@@ -4,6 +4,28 @@ import { MyImagesGridSkeleton } from '@/components/ui/image-grid-skeleton'
 import { ImageWithCaptions } from '@/utils/types'
 import { Input } from '@/components/ui/input'
 
+/** "1 posted · 3 votes" on a photo with posted captions, or a nudge to post one. */
+const PostedBadge = ({ captions }: { captions: ImageWithCaptions['captions'] }) => {
+  const posted = (captions ?? []).filter((caption) => caption.is_public);
+  const votes = posted.reduce((sum, caption) => sum + (caption.like_count ?? 0), 0);
+  const isPosted = posted.length > 0;
+
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-[9%] flex justify-center px-3">
+      <span
+        className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold
+          shadow-md backdrop-blur-sm whitespace-nowrap ${
+          isPosted ? 'bg-green-600/90 text-white' : 'bg-black/65 text-white/90'
+        }`}
+      >
+        {isPosted
+          ? `✓ ${posted.length} posted · ${votes} ${Math.abs(votes) === 1 ? 'vote' : 'votes'}`
+          : 'Not posted yet · tap to post'}
+      </span>
+    </div>
+  );
+};
+
 export const PhotoTabContent = ({
   tabName,
   images,
@@ -149,7 +171,7 @@ export const PhotoTabContent = ({
                   className="relative rounded-lg overflow-hidden cursor-pointer group
                             aspect-[5/6] bg-gray-100 dark:bg-gray-800
                             border-[3px] border-[#555555]/33"
-                  style={{borderRadius: '25%'}}
+                  style={{ borderRadius: '25%' }}
                   onClick={() => handleImageSelect(image.id)}
                 >
                   <img
@@ -161,8 +183,9 @@ export const PhotoTabContent = ({
                                transition-transform duration-300 group-hover:scale-105"
                     loading="lazy"
                   />
+                  <PostedBadge captions={image.captions} />
                 </div>
-              );
+              )
             })}
           </div>
 

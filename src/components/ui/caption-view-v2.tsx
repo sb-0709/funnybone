@@ -5,6 +5,8 @@ import { BookmarkButton } from '@/components/ui/bookmark-button'
 import { FaArrowLeft, FaArrowRight } from 'react-icons/fa6'
 import { updateCaptionPublicAction } from '@/app/actions/captions'
 import { useToast } from '@/hooks/use-toast'
+import { ToastAction } from '@/components/ui/toast'
+import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { BrandImage } from '@/components/brand-image'
 import { VoteControl, type CaptionVote } from '@/components/ui/vote-control'
@@ -58,10 +60,12 @@ export function CaptionViewV2({
   const [isPublic, setIsPublic] = useState(initialIsPublic)
   const [isPosting, setIsPosting] = useState(false)
   const [isSaved, setIsSaved] = useState(saved)
+  const router = useRouter()
   const { toast } = useToast()
   const imageClasses =
     imageClassName ??
-    'w-full h-auto max-w-[400px] sm:max-w-[500px] md:max-w-[600px] max-h-[500px] sm:max-h-[600px] md:max-h-[700px] object-contain'
+    'w-full h-auto max-w-[400px] sm:max-w-[500px] md:max-w-[600px] max-h-[500px] ' +
+    'sm:max-h-[600px] md:max-h-[700px] object-contain'
   const containerClasses =
     containerClassName ?? 'w-full flex items-center justify-center mb-8 mt-12'
   const isAutoTone = tone === 'auto'
@@ -95,6 +99,11 @@ export function CaptionViewV2({
       toast({
         title: 'Caption Posted!',
         description: 'It now appears in the Top 100, where people can vote on it.',
+        action: (
+          <ToastAction altText="See it in Top 100" onClick={() => router.push('/#top-captions')}>
+            See it in Top 100
+          </ToastAction>
+        ),
       })
     } catch (error) {
       console.error('Error posting caption:', error)
@@ -212,7 +221,8 @@ export function CaptionViewV2({
 
         {/* Caption text */}
         <p
-          className={`text-center ${captionTextClass} text-base sm:text-lg leading-relaxed px-4 sm:px-6`}
+          className={`text-center ${captionTextClass} text-base sm:text-lg leading-relaxed 
+          px-4 sm:px-6`}
         >
           {content}
         </p>

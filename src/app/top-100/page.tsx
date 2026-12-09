@@ -52,13 +52,14 @@ const generateThumbnailUrls = (
 };
 
 type PopularCaption = {
-  id: string;
-  content: string;
-  image_url: string;
-  like_count: number;
-  is_common_use: boolean;
-  created_at: string;
-};
+  id: string
+  content: string
+  image_url: string
+  like_count: number
+  is_common_use: boolean
+  created_at: string
+  is_mine?: boolean
+}
 
 export default function PopularCaptionsPage() {
   const [popularCaptions, setPopularCaptions] = useState<PopularCaption[]>([]);

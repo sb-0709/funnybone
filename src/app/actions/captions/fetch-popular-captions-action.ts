@@ -17,6 +17,7 @@ export const fetchPopularCaptionsAction = async (limit = 100, period: Period = '
       created_datetime_utc,
       image_id,
       like_count,
+      profile_id,
       images!inner (
         id,
         url,
@@ -58,11 +59,19 @@ export const fetchPopularCaptionsAction = async (limit = 100, period: Period = '
     return []
   }
 
+  // Who is looking, so their own captions can be tagged "Your post".
+  // Only a true/false flag leaves the server, never other people's ids.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  const currentUserId = user?.id ?? null
+
   type PopularCaptionRow = {
     id: string
     content: string | null
     image_id: string | null
     like_count: number | null
+    profile_id: string | null
     created_datetime_utc: string
     images?: {
       url?: string | null
@@ -80,6 +89,7 @@ export const fetchPopularCaptionsAction = async (limit = 100, period: Period = '
     like_count: caption.like_count || 0, // Use like_count column from database
     is_common_use: caption.images?.is_common_use ?? false,
     created_at: caption.created_datetime_utc,
+    is_mine: currentUserId !== null && caption.profile_id === currentUserId,
   }))
 
   // Sort by vote count (like_count) descending, then by date

@@ -7,13 +7,14 @@ import PopularCaptionsPageClient from "@/components/popular-captions-page-client
 type PopularCaptionsFilter = "all" | "year" | "past30" | "week";
 
 type PopularCaption = {
-  id: string;
-  content: string;
-  image_url: string;
-  like_count: number;
-  is_common_use: boolean;
-  created_at: string;
-};
+  id: string
+  content: string
+  image_url: string
+  like_count: number
+  is_common_use: boolean
+  created_at: string
+  is_mine?: boolean
+}
 
 interface PopularCaptionsPageProps {
   initialFilter?: PopularCaptionsFilter

@@ -57,13 +57,14 @@ const generateThumbnailUrls = (
 };
 
 type PopularCaption = {
-  id: string;
-  content: string;
-  image_url: string;
-  like_count: number;
-  is_common_use: boolean;
-  created_at: string;
-};
+  id: string
+  content: string
+  image_url: string
+  like_count: number
+  is_common_use: boolean
+  created_at: string
+  is_mine?: boolean
+}
 
 type PopularCaptionsFilter = "all" | "year" | "past30" | "week";
 
@@ -674,6 +675,14 @@ export default function PopularCaptionsPageClient({
                     <div className="flex items-center gap-2">
                       <BrandImage variant="mark" alt="Crackd" className="w-6 h-6" />
                       <span className="text-primary text-sm font-bold">Crackd</span>
+                      {caption.is_mine && (
+                        <span
+                          className="rounded-full bg-sky-500/15 px-2 py-0.5 text-xs
+                            font-semibold text-sky-600 dark:text-sky-400 ring-1 ring-sky-500/40"
+                        >
+                          Your post
+                        </span>
+                      )}
                     </div>
 
                     {/* Right: Upvote/Downvote counter */}

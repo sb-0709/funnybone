@@ -17,13 +17,15 @@ export const fetchUsedCommonUseImagesAction = async () => {
 
   // Step 1: Fetch all user captions joined with image info
   const { data: captions, error: captionsError } = await supabase
-    .from("captions")
-    .select(`
+    .from('captions')
+    .select(
+      `
       id,
       image_id,
       content,
       is_public,
       profile_id,
+      like_count,
       created_datetime_utc,
       images (
         id,
@@ -33,9 +35,10 @@ export const fetchUsedCommonUseImagesAction = async () => {
         additional_context,
         celebrity_recognition
       )
-    `)
-    .eq("profile_id", user.id)
-    .order("created_datetime_utc", { ascending: false });
+    `
+    )
+    .eq('profile_id', user.id)
+    .order('created_datetime_utc', { ascending: false })
 
   if (captionsError) {
     console.error("Error fetching captions:", captionsError.message);
@@ -43,22 +46,26 @@ export const fetchUsedCommonUseImagesAction = async () => {
   }
 
   // Step 2: Group by (image_id + created_datetime_utc) — 1 tile per caption generation event
-  const groupedMap = new Map<string, {
-    id: string; // unique ID per caption gen event
-    image_id: string;
-    url: string;
-    image_description?: string | null;
-    additional_context?: string | null;
-    celebrity_recognition?: string | null;
-    created_datetime_utc: string;
-    captions: {
-      id: string;
-      image_id: string;
-      content: string;
-      is_public: boolean;
-      profile_id: string;
-    }[];
-  }>();
+  const groupedMap = new Map<
+    string,
+    {
+      id: string // unique ID per caption gen event
+      image_id: string
+      url: string
+      image_description?: string | null
+      additional_context?: string | null
+      celebrity_recognition?: string | null
+      created_datetime_utc: string
+      captions: {
+        id: string
+        image_id: string
+        content: string
+        is_public: boolean
+        profile_id: string
+        like_count: number
+      }[];
+    }
+  >()
 
   for (const caption of captions || []) {
     const image = Array.isArray(caption.images) ? caption.images[0] : caption.images;
@@ -85,6 +92,7 @@ export const fetchUsedCommonUseImagesAction = async () => {
       content: caption.content,
       is_public: caption.is_public,
       profile_id: caption.profile_id,
+      like_count: caption.like_count ?? 0,
     });
   }
 

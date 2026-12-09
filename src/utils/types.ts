@@ -5,6 +5,7 @@ export type Caption = {
   is_public: boolean
   profile_id: string
   humor_flavor_id?: number
+  like_count?: number
 }
 
 export type ImageWithCaptions = {
