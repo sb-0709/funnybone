@@ -26,6 +26,7 @@ export const fetchUsedCommonUseImagesAction = async () => {
       is_public,
       profile_id,
       like_count,
+      caption_request_id,
       created_datetime_utc,
       images (
         id,
@@ -63,7 +64,9 @@ export const fetchUsedCommonUseImagesAction = async () => {
         is_public: boolean
         profile_id: string
         like_count: number
-      }[];
+        caption_request_id: number | null
+        created_datetime_utc: string
+      }[]
     }
   >()
 
@@ -93,7 +96,9 @@ export const fetchUsedCommonUseImagesAction = async () => {
       is_public: caption.is_public,
       profile_id: caption.profile_id,
       like_count: caption.like_count ?? 0,
-    });
+      caption_request_id: caption.caption_request_id ?? null,
+      created_datetime_utc: caption.created_datetime_utc,
+    })
   }
 
   // Step 3: Return sorted by time descending

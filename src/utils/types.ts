@@ -6,6 +6,9 @@ export type Caption = {
   profile_id: string
   humor_flavor_id?: number
   like_count?: number
+  /** Which generation the caption came from; used to group the caption history. */
+  caption_request_id?: number | null
+  created_datetime_utc?: string
 }
 
 export type ImageWithCaptions = {

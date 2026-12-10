@@ -1,9 +1,12 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { History } from 'lucide-react'
 import { CaptionViewV2 } from '@/components/ui/caption-view-v2'
 import { buildCaptionShareUrl } from '@/utils/site-url'
 import type { CaptionVote } from '@/components/ui/vote-control'
+import { CaptionHistory } from '@/components/ui/caption-history'
+import type { CaptionBatch } from '@/utils/caption-batches'
 
 export type CaptionModalItem = {
   id: string
@@ -28,6 +31,9 @@ type CaptionModalProps = {
   onPublicChange?: (captionId: string, isPublic: boolean) => void
   /** When given, the viewer shows vote buttons (needs likeCount on the items). */
   onVote?: (captionId: string, value: 1 | -1) => void
+  /** When given, a "History" button shows every caption set the user generated. */
+  history?: CaptionBatch[]
+  historyUserId?: string | null
 }
 
 export function CaptionModal({
@@ -42,7 +48,11 @@ export function CaptionModal({
   wrapNavigation = false,
   onPublicChange,
   onVote,
+  history,
+  historyUserId = null,
 }: CaptionModalProps) {
+  const [showHistory, setShowHistory] = useState(false)
+  const hasHistory = (history?.length ?? 0) > 0
   const safeIndex = Math.max(0, Math.min(currentIndex, items.length - 1))
   const current = items[safeIndex]
   const hasMultiple = items.length > 1
@@ -71,7 +81,8 @@ export function CaptionModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-center items-center bg-black/80 backdrop-blur-sm cursor-pointer p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex justify-center items-center
+      bg-black/80 backdrop-blur-sm cursor-pointer p-4 overflow-y-auto"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -81,7 +92,35 @@ export function CaptionModal({
         onClick={(event) => event.stopPropagation()}
       >
         <div className="relative flex flex-col items-center pt-4">
-          {current ? (
+          {hasHistory && (
+            <div className="w-full flex justify-start px-4 mb-3">
+              <button
+                onClick={() => setShowHistory((open) => !open)}
+                className="flex items-center gap-2 rounded-full border border-white/25
+                  px-4 py-1.5 text-sm font-semibold text-white hover:bg-white/10
+                  transition-colors"
+              >
+                {showHistory ? (
+                  '← Back to latest captions'
+                ) : (
+                  <>
+                    <History className="h-4 w-4" />
+                    History · {history!.length} {history!.length === 1 ? 'set' : 'sets'}
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+          {showHistory && history ? (
+            <div className="w-full pb-6">
+              <CaptionHistory
+                batches={history}
+                userId={historyUserId}
+                onPublicChange={onPublicChange}
+                tone="dark"
+              />
+            </div>
+          ) : current ? (
             <>
               <CaptionViewV2
                 key={current.id}

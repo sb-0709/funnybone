@@ -200,8 +200,12 @@ export async function generateCaptions(
       })
       const captions: Caption[] = []
       for (let offset = 0; offset < ids.length; offset += 100) {
-        const { data, error, status } = await supabase.from('captions')
-          .select('id,image_id,content,is_public,profile_id,humor_flavor_id')
+        const { data, error, status } = await supabase
+          .from('captions')
+          .select(
+            // eslint-disable-next-line max-len
+            'id,image_id,content,is_public,profile_id,humor_flavor_id,caption_request_id,created_datetime_utc'
+          )
           .eq('image_id', imageId)
           .in('id', ids.slice(offset, offset + 100))
           .abortSignal(signal)

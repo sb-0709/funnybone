@@ -18,10 +18,12 @@ export const fetchMyCaptionsByImageIdAction = async (imageId: string) => {
 
   const { data, error } = await supabase
     .from('captions')
-    .select('id, image_id, content, is_public, profile_id, humor_flavor_id')
+    .select(
+      // eslint-disable-next-line max-len
+      'id, image_id, content, is_public, profile_id, humor_flavor_id, like_count, caption_request_id, created_datetime_utc'
+    )
     .eq('image_id', imageId)
     .eq('profile_id', user.id)
-    .order('is_public', { ascending: false })
     .order('created_datetime_utc', { ascending: false })
 
   if (error) {

@@ -8,6 +8,7 @@ import { CaptionModal } from '@/components/ui/caption-modal'
 import LoadingScreen from '@/components/LoadingScreen'
 import { useCaptionGeneration } from '@/hooks/useCaptionGeneration'
 import { ImageWithCaptions } from '@/utils/types'
+import { groupCaptionBatches } from '@/utils/caption-batches'
 import { toggleCaptionSave } from '@/utils/toggle-caption-save'
 import { deleteSlide } from '@/utils/delete-slide'
 import { roastAgain } from '@/utils/roast-again'
@@ -266,11 +267,13 @@ export default function UserImagesPage() {
   const uploadedDeleteDescription =
     'Are you sure you want to delete this image and all of your captions generated for it?'
   const currentImage = selectedImageIndex === null ? null : getCurrentImages()[selectedImageIndex]
+  // The popup shows only the newest set of captions; older sets live in History.
+  const captionBatches = groupCaptionBatches(currentImage?.captions ?? [])
   const modalItems =
-    currentImage?.captions?.map((caption) => ({
+    captionBatches[0]?.captions.map((caption) => ({
       id: caption.id,
       content: caption.content,
-      imageUrl: currentImage.url,
+      imageUrl: currentImage?.url ?? '',
       isPublic: caption.is_public,
       isOwner: caption.profile_id === userId,
     })) ?? []
@@ -462,6 +465,8 @@ export default function UserImagesPage() {
           actions={modalItems.length > 0 ? modalActions : undefined}
           emptyState={modalEmptyState}
           onPublicChange={handleCaptionPublicChange}
+          history={captionBatches}
+          historyUserId={userId}
         />
       )}
 
